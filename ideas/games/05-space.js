@@ -1,12 +1,19 @@
 game({
   title:"Космічний захисник",lessons:"6–8 уроків",lvl:"середньо",
   ctrl:"<kbd>←</kbd> <kbd>→</kbd> + <kbd>Пробіл</kbd> (або мишка / палець: веди й тримай — стріляє)",
-  desc:"Кораблик відбивається від хвиль ворогів і уламків метеоритів. Кожна третя хвиля — літаюча тарілка-бос. Зірочка дає потрійний постріл, щит — захист.",
+  desc:"Кораблик відбивається від хвиль ворогів і уламків метеоритів. Кожна третя хвиля — великий бос зі шкалою здоров'я. Зірочка дає потрійний постріл, інший бонус — щит.",
   neu:["Снаряди: спавн, рух, знищення","Хвилі ворогів","Бос і шкала здоров'я","Тимчасове підсилення (корутина)","Мигання після удару"],
   old:["Custom Events між об'єктами","Життя, очки, рестарт","Частинки й звуки"],
-  art:'Kenney <a href="https://kenney.nl/assets/space-shooter-redux">Space Shooter Redux</a> (CC0)',
-  assets:["playerShip1_blue","ufoRed","enemyRed1","enemyGreen2","enemyBlack3","enemyBlue4","laserBlue01","laserRed01","powerupBlue_star","powerupGreen_shield","darkPurple","meteorBrown_big1","meteorGrey_med1","fire08","shield1"].map(n=>"img/space/"+n+".png"),
-  make(){
+  skins:[{name:"Kenney: жуки",art:'Kenney <a href="https://kenney.nl/assets/new-platformer-pack">New Platformer Pack</a> (CC0), кораблик намальовано кодом'},
+    {name:"Space Shooter",art:'Kenney <a href="https://kenney.nl/assets/space-shooter-redux">Space Shooter Redux</a> (CC0)'}],
+  assets:["playerShip1_blue","ufoRed","enemyRed1","enemyGreen2","enemyBlack3","enemyBlue4","laserBlue01","laserRed01","powerupBlue_star","powerupGreen_shield","darkPurple","meteorBrown_big1","meteorGrey_med1","fire08","shield1"].map(n=>"img/space/"+n+".png").concat(["fly_a","fly_b","bee_a","bee_b","ladybug_fly","star","gem_green","rock"].map(n=>"img/np/"+n+".png")),
+  make(skin=0){
+    const K=skin===0,N=n=>"img/np/"+n+".png",STARS=[...Array(70)].map(()=>({x:rnd(0,W),y:rnd(0,H),v:rnd(20,90),r:rnd(.5,1.8)}));
+    function ship(g,x,y){g.save();g.translate(x,y);
+      g.fillStyle="hsl("+(25+Math.random()*25)+",100%,60%)";g.beginPath();g.moveTo(-6,13);g.lineTo(0,22+Math.random()*9);g.lineTo(6,13);g.fill();
+      g.fillStyle="#2f6fd0";g.beginPath();g.moveTo(0,-14);g.lineTo(20,14);g.lineTo(-20,14);g.closePath();g.fill();
+      g.fillStyle="#7fd3ff";g.beginPath();g.moveTo(0,-22);g.lineTo(9,12);g.lineTo(-9,12);g.closePath();g.fill();
+      g.fillStyle="#fff";g.beginPath();g.ellipse(0,-4,3.5,6,0,0,7);g.fill();g.restore()}
     let s;const P=n=>"img/space/"+n+".png";
     const KINDS={a:{img:"enemyRed1",hp:1,pts:10,w:36,h:32},b:{img:"enemyGreen2",hp:2,pts:25,w:36,h:32},c:{img:"enemyBlack3",hp:3,pts:40,w:38,h:34}};
     function nextWave(){s.wave++;s.banner=1.8;
@@ -54,6 +61,19 @@ game({
         if(!s.en.length){s.clear+=dt;if(s.clear>1.2){s.clear=0;nextWave()}}
       },
       draw(g){
+        if(K){const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#0b1026");gr.addColorStop(1,"#2a1650");g.fillStyle=gr;g.fillRect(0,0,W,H);
+          g.fillStyle="#fff";for(const st of STARS){g.globalAlpha=st.r/2;g.fillRect(st.x,(st.y+s.t*st.v)%H,st.r,st.r*2)}g.globalAlpha=1;
+          for(const p of s.pw)spr(g,N(p.k==="star"?"star":"gem_green"),p.x-13,p.y-13,26,26);
+          for(const r of s.rocks)rot(g,N("rock"),r.x,r.y,r.r*2.4,r.r*2.4,r.a);
+          const f=Math.floor(s.t*8)%2,IMGK={a:f?"fly_a":"fly_b",b:f?"bee_a":"bee_b",c:"ladybug_fly"};
+          for(const e of s.en){if(e.flash>0)g.globalAlpha=.4;
+            if(e.kind==="boss")spr(g,N(f?"bee_a":"bee_b"),e.x-48,e.y-52,96,96);else spr(g,N(IMGK[e.kind]),e.x-20,e.y-22,40,40);g.globalAlpha=1;
+            if(e.kind==="boss"){g.fillStyle="rgba(0,0,0,.5)";g.fillRect(W/2-90,10,180,9);g.fillStyle="#ff5a6e";g.fillRect(W/2-90,10,180*e.hp/e.max,9);txt(g,"БОС",W/2,30,13,"#ffb3bd")}}
+          for(const b of s.bul){g.fillStyle="#ffe066";rrect(g,b.x-2,b.y-7,4,12,2);g.fill()}
+          for(const b of s.eb){g.fillStyle="#ff5ab4";g.beginPath();g.arc(b.x,b.y,4,0,7);g.fill()}
+          if(!(s.inv>0&&Math.floor(s.t*16)%2)&&!s.over){ship(g,s.x,s.y);
+            if(s.shield>0){g.globalAlpha=.5+.3*Math.sin(s.t*8);g.strokeStyle="#7fffb0";g.lineWidth=3;g.beginPath();g.arc(s.x,s.y,28,0,7);g.stroke();g.globalAlpha=1}}}
+        else{
         tileFill(g,P("darkPurple"),0,0,W,H,256,0,-s.t*40);
         for(const p of s.pw)spr(g,P(p.k==="star"?"powerupBlue_star":"powerupGreen_shield"),p.x-12,p.y-12,24,24);
         for(const r of s.rocks)rot(g,P(r.img),r.x,r.y,r.r*2.3,r.r*2,r.a);
@@ -63,7 +83,7 @@ game({
         for(const b of s.bul)rot(g,P("laserBlue01"),b.x,b.y,5,18,b.a);
         for(const b of s.eb)spr(g,P("laserRed01"),b.x-2.5,b.y-9,5,18);
         if(!(s.inv>0&&Math.floor(s.t*16)%2)&&!s.over){spr(g,P("fire08"),s.x-6,s.y+12,12,18+Math.random()*6);spr(g,P("playerShip1_blue"),s.x-22,s.y-17,44,33);
-          if(s.shield>0){g.globalAlpha=.6+.3*Math.sin(s.t*8);spr(g,P("shield1"),s.x-30,s.y-30,60,56);g.globalAlpha=1}}
+          if(s.shield>0){g.globalAlpha=.6+.3*Math.sin(s.t*8);spr(g,P("shield1"),s.x-30,s.y-30,60,56);g.globalAlpha=1}}}
         drawParts(g,s.parts);pops(g,s.pops);
         txt(g,"Очки: "+s.score,12,20,18,"#fff","left");txt(g,"Хвиля "+s.wave,12,42,13,"#cfd6ff","left");hearts(g,s.lives,3,W-84,8);
         if(s.tri>0)txt(g,"×3 "+Math.ceil(s.tri)+"с",W-12,46,13,"#9fe8ff","right");

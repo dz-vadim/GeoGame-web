@@ -8,15 +8,16 @@ DEMOS.forEach((d,idx)=>{
   const el=document.createElement("article");el.className="card";el.id="g"+(idx+1);
   el.innerHTML=`<div class="head"><div class="num">${idx+1}</div><div><h2>${esc(d.title)}</h2><div class="meta"><span class="chip"><b>${esc(d.lessons)}</b></span><span class="chip">${esc(d.lvl)}</span>${d.isNew?'<span class="chip new-chip">нова</span>':""}</div></div></div>
   <div class="stage"><canvas tabindex="0" aria-label="Демо: ${esc(d.title)}"></canvas><button class="fs" type="button" title="На весь екран" aria-label="На весь екран">⛶</button></div>
+  ${d.skins?'<div class="skins"><span>Вигляд:</span>'+d.skins.map((k,i)=>'<button type="button" data-i="'+i+'"'+(i?'':' class="on"')+'>'+esc(k.name)+'</button>').join("")+'</div>':""}
   <div class="ctrl">🎮 ${d.ctrl}</div><p class="desc">${esc(d.desc)}</p>
   <div class="cols"><div class="box new"><h3>Нове в Unity</h3><ul>${d.neu.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul></div>
   <div class="box old"><h3>Вже знайоме з GeoGame</h3><ul>${d.old.map(x=>"<li>"+esc(x)+"</li>").join("")}</ul></div></div>
-  <div class="packs">Графіка: ${d.art}</div>`;
+  <div class="packs">Графіка: <span class="art">${d.skins?d.skins[0].art:d.art}</span></div>`;
   grid.appendChild(el);
   const c=el.querySelector("canvas");c.width=W*DPR;c.height=H*DPR;
-  const slot={d,el,c,g:c.getContext("2d"),game:d.make(),stage:el.querySelector(".stage"),ready:false};
+  const slot={d,el,c,g:c.getContext("2d"),game:d.make(0),skin:0,stage:el.querySelector(".stage"),ready:false};
   slot.ptrs=new Map();// pointerId -> on-screen button it holds (or null = pointer belongs to the game)
-  slot.render=()=>{const g=slot.g;g.setTransform(DPR,0,0,DPR,0,0);g.imageSmoothingEnabled=!d.pixel;g.save();
+  slot.render=()=>{const g=slot.g;g.setTransform(DPR,0,0,DPR,0,0);g.imageSmoothingEnabled=!(d.skins?d.skins[slot.skin].pixel:d.pixel);g.save();
     try{slot.game.draw(g)}catch(err){console.error(d.title,err)}g.restore();g.imageSmoothingEnabled=true;
     if(TOUCH&&d.touch)drawButtons(g,slot);
     if(active!==slot){g.fillStyle="rgba(10,12,28,.45)";g.fillRect(0,0,W,H);g.fillStyle="rgba(255,122,47,.95)";g.beginPath();g.arc(W/2,H/2,34,0,7);g.fill();
@@ -37,6 +38,10 @@ DEMOS.forEach((d,idx)=>{
   c.addEventListener("pointercancel",e=>end("leave",e));
   c.addEventListener("contextmenu",e=>e.preventDefault());
   el.querySelector(".fs").addEventListener("click",e=>{e.stopPropagation();toggleFull(slot)});
+  el.querySelectorAll(".skins button").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;if(i===slot.skin)return;
+    slot.skin=i;slot.game=d.make(i);try{slot.game.reset()}catch(err){console.error(d.title,err)}
+    el.querySelectorAll(".skins button").forEach(x=>x.classList.toggle("on",x===b));el.querySelector(".art").innerHTML=d.skins[i].art;
+    if(active!==slot)activate(slot);else slot.render()}));
   slots.push(slot);
 });
 // fullscreen: real Fullscreen API where it exists, plus a CSS fallback (iPhone Safari)

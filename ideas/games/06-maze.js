@@ -1,14 +1,15 @@
 game({
-  title:"Пригода-лабіринт",lessons:"6–8 уроків",lvl:"середньо",pixel:true,
+  title:"Пригода-лабіринт",lessons:"6–8 уроків",lvl:"середньо",
   ctrl:"стрілки або <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>; на телефоні — хрестовина на екрані",
   touch:[{key:"ArrowUp",x:66,y:H-110,r:24,icon:"▲"},{key:"ArrowDown",x:66,y:H-26,r:24,icon:"▼"},{key:"ArrowLeft",x:24,y:H-68,r:24,icon:"◀"},{key:"ArrowRight",x:108,y:H-68,r:24,icon:"▶"}],
-  desc:"Вигляд згори, дві кімнати. Старий майстер підказує, де ключ; у другій кімнаті літає кажан і чорніють ями. Ключ відчиняє замок до скрині зі скарбом.",
+  desc:"Вигляд згори, дві кімнати. Мешканець підказує, де ключ; у другій кімнаті літає ворог і є пастки. Ключ відчиняє замок до скарбу.",
   neu:["Рух у 4 боки з анімацією напрямку","Стіни на Tilemap","Перехід між кімнатами","Інвентар (List предметів)","Діалог з NPC"],
   old:["Теги й тригери","Ключ — як зірка, але зберігається","Повернення на старт"],
-  art:'<a href="https://pixel-boy.itch.io/ninja-adventure-asset-pack">Ninja Adventure</a> від Pixel-boy і AAA (CC0)',
-  assets:["hero","oldman","bat","nature","logic","key","chest"].map(n=>"img/ninja/"+n+".png"),
-  make(){
-    const T=30,PS=20,P=n=>"img/ninja/"+n+".png";let s;
+  skins:[{name:"Kenney",art:'Kenney <a href="https://kenney.nl/assets/new-platformer-pack">New Platformer Pack</a> (CC0)'},
+    {name:"Ninja Adventure",pixel:true,art:'<a href="https://pixel-boy.itch.io/ninja-adventure-asset-pack">Ninja Adventure</a> від Pixel-boy і AAA (CC0)'}],
+  assets:["hero","oldman","bat","nature","logic","key","chest"].map(n=>"img/ninja/"+n+".png").concat(["character_green_front","character_green_idle","character_green_walk_a","character_green_walk_b","character_beige_front","bee_a","bee_b","terrain_stone_block_center","block_green","spikes","lock_yellow","key_yellow","gem_red"].map(n=>"img/np/"+n+".png")),
+  make(skin=0){
+    const T=30,PS=20,P=n=>"img/ninja/"+n+".png",K=skin===0,N=n=>"img/np/"+n+".png";let s;
     const ROOMS=[[
 "################",
 "#..............#",
@@ -64,6 +65,20 @@ game({
       },
       draw(g){
         const room=s.rooms[s.room];
+        if(K){
+          for(let r=0;r<10;r++)for(let c=0;c<16;c++){g.fillStyle=(r+c)%2?(s.room?"#b9de86":"#a7d56f"):(s.room?"#c3e491":"#b1db7b");g.fillRect(c*T,r*T,T,T)}
+          for(let r=0;r<10;r++)for(let c=0;c<16;c++){const ch=room[r][c],x=c*T,y=r*T;
+            if(ch==="#")spr(g,N("terrain_stone_block_center"),x,y,T,T);
+            else if(ch==="b")spr(g,N("block_green"),x,y,T,T);
+            else if(ch==="^")spr(g,N("spikes"),x,y,T,T);
+            else if(ch==="L"){spr(g,N("terrain_stone_block_center"),x,y,T,T);spr(g,N("lock_yellow"),x+2,y+2,T-4,T-4)}
+            else if(ch==="k")spr(g,N("key_yellow"),x,y+Math.sin(s.t*4)*2,T,T);
+            else if(ch==="G"){g.globalAlpha=.4+.3*Math.sin(s.t*4);g.fillStyle="#fff";g.beginPath();g.arc(x+15,y+15,15,0,7);g.fill();g.globalAlpha=1;spr(g,N("gem_red"),x-3,y-3+Math.sin(s.t*3)*2,36,36)}
+            else if(ch==="N")spr(g,N("character_beige_front"),x-5,y-10,40,40)}
+          if(s.room===1){const b=s.bat;spr(g,N(Math.floor(s.t*8)%2?"bee_a":"bee_b"),b.x,b.y-4,30,30,b.dir>0)}
+          const fr=s.dir<2?"character_green_front":s.moving?(Math.floor(s.walk*9)%2?"character_green_walk_a":"character_green_walk_b"):"character_green_idle";
+          if(!(s.ouch>0&&Math.floor(s.t*16)%2))spr(g,N(fr),s.x+PS/2-20,s.y+PS+2-40,40,40,s.dir===2)}
+        else{
         g.fillStyle=s.room?"#93c25a":"#8cbd55";g.fillRect(0,0,W,H);
         g.fillStyle="rgba(40,90,30,.25)";for(const p of speck)g.fillRect(p.x,p.y,2+p.v,2);
         for(let r=0;r<10;r++)for(let c=0;c<16;c++){const ch=room[r][c],x=c*T,y=r*T;
@@ -79,10 +94,11 @@ game({
         if(s.room===1){const b=s.bat;crop(g,P("bat"),(Math.floor(s.t*8)%4)*16,0,16,16,Math.round(b.x),Math.round(b.y)-6,32,32,b.dir<0)}
         const fr=s.moving?Math.floor(s.walk*8)%4:0;
         if(!(s.ouch>0&&Math.floor(s.t*16)%2))crop(g,P("hero"),s.dir*16,fr*16,16,16,Math.round(s.x)-6,Math.round(s.y)-10,32,32);
+        }
         drawParts(g,s.parts);
         if(s.room===0&&!s.win){const nx=11*T+15,ny=3*T-4;if(dist(nx,ny+19,s.x+PS/2,s.y+PS/2)<62)
           bubble(g,s.opened?"Скриня чекає за дверима!":s.hasKey?"Ключ! Відчини замок унизу.":"Скарб за замком. Ключ — у сусідній кімнаті →",nx,ny)}
-        rrect(g,6,6,30,30,6);g.fillStyle="rgba(20,24,40,.6)";g.fill();if(s.hasKey)crop(g,P("key"),0,0,12,8,9,13,24,16);
+        rrect(g,6,6,30,30,6);g.fillStyle="rgba(20,24,40,.6)";g.fill();if(s.hasKey){if(K)spr(g,N("key_yellow"),7,7,28,28);else crop(g,P("key"),0,0,12,8,9,13,24,16)}
         txt(g,"Кімната "+(s.room+1),W-10,H-18,13,"#fff","right");
         if(s.msg){g.globalAlpha=clamp(s.msg.t*2,0,1);txt(g,s.msg.s,W/2,22,20,"#ffe066");g.globalAlpha=1}
         if(s.ouch>0)txt(g,"Ой! Назад до входу",W/2,H-20,15,"#ff8a80");
