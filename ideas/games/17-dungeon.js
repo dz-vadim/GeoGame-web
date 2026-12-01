@@ -1,15 +1,16 @@
 game({
-  title:"Підземелля",lessons:"7–9 уроків",lvl:"складніше",isNew:true,pixel:true,
+  title:"Підземелля",lessons:"7–9 уроків",lvl:"складніше",isNew:true,
   ctrl:"стрілки / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> рух, <kbd>Пробіл</kbd> — удар мечем; на телефоні — хрестовина і ⚔",
   touch:[{key:"ArrowUp",x:62,y:H-104,r:23,icon:"▲"},{key:"ArrowDown",x:62,y:H-24,r:23,icon:"▼"},{key:"ArrowLeft",x:22,y:H-64,r:23,icon:"◀"},{key:"ArrowRight",x:102,y:H-64,r:23,icon:"▶"},{key:"Space",x:W-44,y:H-44,r:32,icon:"⚔"}],
   desc:"Лицар ходить кімнатами підземелля й відбивається мечем від гоблінів, скелетів і орків. Скрині дають монети, пляшечки лікують. Коли всі вороги переможені, з'являються сходи вниз. На п'ятому поверсі чекає демон.",
   neu:["Рух у 8 напрямків","Атака з перезарядкою й зоною удару","Вороги переслідують гравця (якщо близько)","Здоров'я половинками сердець","Генерація кімнати й рівні-поверхи"],
   old:["Тригери (скриня, пастка)","Відкидання після удару","Частинки й рахунок"],
-  art:'<a href="https://0x72.itch.io/dungeontileset-ii">16x16 DungeonTileset II</a> від 0x72 (CC0)',
+  skins:[{name:"Лицар",pixel:true,art:'<a href="https://0x72.itch.io/dungeontileset-ii">16x16 DungeonTileset II</a> від 0x72 (CC0)'},{name:"Ельфійка",pixel:true,art:'<a href="https://0x72.itch.io/dungeontileset-ii">16x16 DungeonTileset II</a> від 0x72 (CC0)'},{name:"Чарівник",pixel:true,art:'<a href="https://0x72.itch.io/dungeontileset-ii">16x16 DungeonTileset II</a> від 0x72 (CC0)'}],
   assets:(()=>{const a=[];const anim=(n,c)=>{for(let i=0;i<c;i++)a.push("img/dungeon/"+n+"_f"+i+".png")};
-    anim("knight_m_idle_anim",4);anim("knight_m_run_anim",4);anim("goblin_run_anim",4);anim("skelet_run_anim",4);anim("orc_warrior_run_anim",4);anim("big_demon_run_anim",4);anim("chest_full_open_anim",3);anim("floor_spikes_anim",4);anim("coin_anim",4);
-    ["knight_m_hit_anim_f0","floor_1","floor_2","floor_3","floor_4","floor_5","floor_6","floor_7","floor_8","floor_ladder","wall_mid","wall_top_mid","wall_banner_red","wall_banner_blue","wall_hole_1","column","flask_big_red","ui_heart_full","ui_heart_half","ui_heart_empty","weapon_knight_sword","skull","crate"].forEach(n=>a.push("img/dungeon/"+n+".png"));return a})(),
-  make(){
+    anim("knight_m_idle_anim",4);anim("knight_m_run_anim",4);anim("elf_f_idle_anim",4);anim("elf_f_run_anim",4);anim("wizzard_m_idle_anim",4);anim("wizzard_m_run_anim",4);anim("goblin_run_anim",4);anim("skelet_run_anim",4);anim("orc_warrior_run_anim",4);anim("big_demon_run_anim",4);anim("chest_full_open_anim",3);anim("floor_spikes_anim",4);anim("coin_anim",4);
+    ["knight_m_hit_anim_f0","elf_f_hit_anim_f0","wizzard_m_hit_anim_f0","weapon_golden_sword","weapon_red_magic_staff","floor_1","floor_2","floor_3","floor_4","floor_5","floor_6","floor_7","floor_8","floor_ladder","wall_mid","wall_top_mid","wall_banner_red","wall_banner_blue","wall_hole_1","column","flask_big_red","ui_heart_full","ui_heart_half","ui_heart_empty","weapon_knight_sword","skull","crate"].forEach(n=>a.push("img/dungeon/"+n+".png"));return a})(),
+  make(skin=0){
+    const HERO=["knight_m","elf_f","wizzard_m"][skin]||"knight_m",WPN=[["weapon_knight_sword",10,29],["weapon_golden_sword",10,22],["weapon_red_magic_staff",8,30]][skin]||["weapon_knight_sword",10,29];
     const T=32,COLS=15,ROWS=9,OY=H-ROWS*T,P=n=>"img/dungeon/"+n+".png",A=(n,f,c)=>P(n+"_f"+(Math.floor(f)%c));
     const KINDS={goblin:{hp:1,sp:70,img:"goblin_run_anim",w:16,h:16,s:2,gold:2},skelet:{hp:2,sp:55,img:"skelet_run_anim",w:16,h:16,s:2,gold:3},
       orc:{hp:3,sp:48,img:"orc_warrior_run_anim",w:16,h:23,s:2,gold:5},demon:{hp:14,sp:42,img:"big_demon_run_anim",w:32,h:36,s:2,gold:30}};
@@ -77,9 +78,9 @@ game({
         for(let r=1;r<ROWS-1;r++)for(let c=1;c<COLS-1;c++){const ch=s.map[r][c];if(ch==="C")L.push({y:OY+r*T+T,d:(x=>()=>spr(g,P("column"),x,OY+r*T+T-96,T,96))(c*T)});if(ch==="X")L.push({y:OY+r*T+T,d:(x=>()=>spr(g,P("crate"),x,OY+r*T,T,T))(c*T)})}
         for(const e of s.en)L.push({y:e.y,d:()=>{if(e.flash>0)g.globalAlpha=.4;spr(g,A(e.img,e.t*8,4),Math.round(e.x-e.w*e.s/2),Math.round(e.y-e.h*e.s+4),e.w*e.s,e.h*e.s,e.x>s.x);g.globalAlpha=1}});
         L.push({y:s.y,d:()=>{if(s.inv>0&&Math.floor(s.t*16)%2)return;
-          spr(g,s.inv>.8?P("knight_m_hit_anim_f0"):A(s.moving?"knight_m_run_anim":"knight_m_idle_anim",s.t*10,4),Math.round(s.x)-16,Math.round(s.y)-52,32,56,s.face<0);
+          spr(g,s.inv>.8?P(HERO+"_hit_anim_f0"):A(s.moving?HERO+"_run_anim":HERO+"_idle_anim",s.t*10,4),Math.round(s.x)-16,Math.round(s.y)-52,32,56,s.face<0);
           const ang=Math.atan2(s.dir.y,s.dir.x)+Math.PI/2,sw=s.swing>0?(1-s.swing/.18)*2-1:-.6;
-          g.save();g.translate(s.x+s.dir.x*6,s.y-14+s.dir.y*4);g.rotate(ang+sw*1.1);spr(g,P("weapon_knight_sword"),-5,-34,10,29);g.restore()}});
+          g.save();g.translate(s.x+s.dir.x*6,s.y-14+s.dir.y*4);g.rotate(ang+sw*1.1);spr(g,P(WPN[0]),-WPN[1]/2,-WPN[2]-5,WPN[1],WPN[2]);g.restore()}});
         L.sort((a,b)=>a.y-b.y).forEach(o=>o.d());
         drawParts(g,s.parts);pops(g,s.pops);
         for(let i=0;i<3;i++){const v=s.hp-i*2;spr(g,P(v>=2?"ui_heart_full":v===1?"ui_heart_half":"ui_heart_empty"),8+i*28,2,26,26)}

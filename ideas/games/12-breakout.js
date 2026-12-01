@@ -4,9 +4,10 @@ game({
   desc:"Відбивай м'яч платформою й розбивай цеглинки. Сірі цеглинки треба бити двічі. Зірочки з розбитих цеглинок дають довшу платформу або ще два м'ячі.",
   neu:["Відбивання: кут залежить від місця удару","Сітка цеглинок з циклу (for)","Цеглинка з кількома ударами (здоров'я)","Бонуси, що падають","Кілька м'ячів одночасно"],
   old:["Фізичні матеріали (Bounciness)","Життя й рестарт","Частинки при руйнуванні"],
-  art:'Kenney <a href="https://kenney.nl/assets/puzzle-pack">Puzzle Pack</a> (CC0)',
-  assets:["paddleBlu","ballBlue","ballGrey","element_blue_rectangle_glossy","element_green_rectangle_glossy","element_yellow_rectangle_glossy","element_red_rectangle_glossy","element_purple_rectangle_glossy","element_grey_rectangle_glossy","particleStar","particleCartoonStar"].map(n=>"img/puzzle/"+n+".png"),
-  make(){
+  skins:[{name:"Puzzle Pack",art:'Kenney <a href="https://kenney.nl/assets/puzzle-pack">Puzzle Pack</a> (CC0)'},{name:"Puzzle Pack 2",art:'Kenney <a href="https://kenney.nl/assets/puzzle-pack-2">Puzzle Pack 2</a> (CC0)'}],
+  assets:["paddleBlu","ballBlue","ballGrey","element_blue_rectangle_glossy","element_green_rectangle_glossy","element_yellow_rectangle_glossy","element_red_rectangle_glossy","element_purple_rectangle_glossy","element_grey_rectangle_glossy","particleStar","particleCartoonStar"].map(n=>"img/puzzle/"+n+".png").concat(["tileRed_02","tileYellow_02","tileGreen_02","tileBlue_02","tilePink_02","tileGrey_02","paddle","ball"].map(n=>"img/puzzle2/"+n+".png")),
+  make(skin=0){
+    const Z=skin===1,ZC={red:"Red",yellow:"Yellow",green:"Green",blue:"Blue",purple:"Pink",grey:"Grey"};
     const P=n=>"img/puzzle/"+n+".png",BW=46,BH=20,COLS=9,ROWS=5,OX=(W-COLS*(BW+4)+4)/2,OY=36,PY=H-24,BR=7;let s;
     const COLORS=["red","yellow","green","blue","purple"];
     function newBall(){return{x:s.px,y:PY-BR-2,vx:0,vy:0,stuck:true}}
@@ -48,13 +49,13 @@ game({
         if(s.bricks.every(b=>b.hp<=0))s.state="win";
       },
       draw(g){
-        const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#26254a");gr.addColorStop(1,"#3d2f6e");g.fillStyle=gr;g.fillRect(0,0,W,H);
+        const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,Z?"#0f4c5c":"#26254a");gr.addColorStop(1,Z?"#1f7a6b":"#3d2f6e");g.fillStyle=gr;g.fillRect(0,0,W,H);
         g.fillStyle="rgba(255,255,255,.04)";for(let x=0;x<W;x+=24)for(let y=26;y<H;y+=24)if(((x+y)/24)%2)g.fillRect(x,y,24,24);
-        for(const br of s.bricks){if(br.hp<=0)continue;if(br.flash>0)g.globalAlpha=.5;spr(g,P("element_"+br.col+"_rectangle_glossy"),br.x,br.y,BW,BH);g.globalAlpha=1;
+        for(const br of s.bricks){if(br.hp<=0)continue;if(br.flash>0)g.globalAlpha=.5;spr(g,Z?"img/puzzle2/tile"+ZC[br.col]+"_02.png":P("element_"+br.col+"_rectangle_glossy"),br.x,br.y,BW,BH);g.globalAlpha=1;
           if(br.col==="grey"&&br.hp===1){g.strokeStyle="rgba(0,0,0,.45)";g.lineWidth=1.5;g.beginPath();g.moveTo(br.x+12,br.y+3);g.lineTo(br.x+20,br.y+11);g.lineTo(br.x+16,br.y+17);g.stroke()}}
         for(const d of s.drops){g.save();g.translate(d.x,d.y);g.rotate(s.t*3);spr(g,P(d.k==="wide"?"particleStar":"particleCartoonStar"),-11,-11,22,22);g.restore()}
-        spr(g,P("paddleBlu"),s.px-s.pw/2,PY,s.pw,14);
-        for(const b of s.balls)spr(g,P("ballBlue"),b.x-BR,b.y-BR,BR*2,BR*2);
+        spr(g,Z?"img/puzzle2/paddle.png":P("paddleBlu"),s.px-s.pw/2,PY,s.pw,Z?18:14);
+        for(const b of s.balls)spr(g,Z?"img/puzzle2/ball.png":P("ballBlue"),b.x-BR,b.y-BR,BR*2,BR*2);
         drawParts(g,s.parts);pops(g,s.pops);
         g.fillStyle="rgba(0,0,0,.3)";g.fillRect(0,0,W,26);txt(g,"Очки: "+s.score,10,13,15,"#fff","left");hearts(g,s.lives,3,W-80,2,20);
         if(s.balls.some(b=>b.stuck)&&s.state==="play")txt(g,"Пробіл або клік — запустити",W/2,H-50,14,"#fff");

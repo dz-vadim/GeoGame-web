@@ -31,7 +31,7 @@ game({
         while(s.next<s.wy+H+60){spawnRow(s.next);s.next+=rnd(70,Math.max(80,120-s.dist/40))}
         s.obs=s.obs.filter(o=>o.y>s.wy-40);s.gates=s.gates.filter(g=>g.y>s.wy-40);
         const py=s.wy+SY;
-        if(s.inv<=0&&s.crash<=0)for(const o of s.obs)if(dist(o.x,o.y,s.x,py)<o.r+7){s.crash=.9;s.inv=2;s.lives--;burst(s.parts,s.x,SY,["#fff","#cfe8ff"],18,160);pop(s.pops,s.x,SY-20,"Бах!","#ff8a80");if(s.lives<=0)return this.end()}
+        if(s.inv<=0&&s.crash<=0)for(const o of s.obs)if(dist(o.x,o.y,s.x,py)<o.r+7){s.crash=.9;s.inv=2;s.lives--;if(s.yeti)s.yeti.y=Math.min(s.yeti.y,s.wy-60);burst(s.parts,s.x,SY,["#fff","#cfe8ff"],18,160);pop(s.pops,s.x,SY-20,"Бах!","#ff8a80");if(s.lives<=0)return this.end()}
         for(const gt of s.gates)if(!gt.done&&py>gt.y){gt.done=true;if(s.x>gt.x&&s.x<gt.x+gt.w){s.score+=10;burst(s.parts,s.x,SY,["#ff5a5a","#5aa0ff","#fff"],12,140);pop(s.pops,s.x,SY-24,"+10 Вправно!")}}
         if(!s.yeti&&s.dist>1000){s.yeti={x:s.x,y:s.wy-60};pop(s.pops,W/2,60,"Йєті женеться!","#ff8a80",1.6)}
         if(s.yeti){const y=s.yeti,sp=Math.min(260,190+s.dist/40);y.y+=sp*dt;y.x+=clamp(s.x-y.x,-1,1)*120*dt;if(y.y<s.wy-90)y.y=s.wy-90;

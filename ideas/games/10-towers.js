@@ -5,10 +5,11 @@ game({
   desc:"Вороги йдуть дорогою до бази. Став гармати обабіч дороги, заробляй монети за кожного ворога й покращуй гармати, щоб утримати танки.",
   neu:["Рух по точках шляху (Waypoints)","Пошук найближчої цілі в радіусі","Поворот гармати до цілі (LookAt)","Самонавідні снаряди","Гроші, ціна будівлі й покращення","Хвилі зі списку"],
   old:["Префаби й Instantiate","Лічильники й текст","Знищення об'єкта"],
-  art:'Kenney <a href="https://kenney.nl/assets/tower-defense-top-down">Tower Defense (Top-Down)</a> (CC0)',
-  assets:["157","158","249","250","245","246","247","248","268","291","269","292","272","251","130","131","135","136","295","181"].map(n=>"img/td/t"+n+".png"),
-  make(){
-    const T=30,P=n=>"img/td/t"+n+".png";
+  skins:[{name:"Луг",art:'Kenney <a href="https://kenney.nl/assets/tower-defense-top-down">Tower Defense (Top-Down)</a> (CC0)'},{name:"Пустеля",art:'Kenney <a href="https://kenney.nl/assets/tower-defense-top-down">Tower Defense (Top-Down)</a> (CC0)'}],
+  assets:["157","158","249","250","245","246","247","248","268","291","269","292","272","251","130","131","135","136","295","181","159","160","137"].map(n=>"img/td/t"+n+".png"),
+  make(skin=0){
+    const SK=skin===1?{"157":"160","158":"159","130":"137","131":"136"}:{};
+    const T=30,P=n=>"img/td/t"+(SK[n]||n)+".png";
     const WP=[[-1,2],[4,2],[4,7],[9,7],[9,2],[13,2],[13,7],[16,7]].map(([c,r])=>[c*T+15,r*T+15]);
     const ROAD=new Set();for(let i=0;i<WP.length-1;i++){const [ax,ay]=WP[i],[bx,by]=WP[i+1];const n=Math.max(Math.abs(bx-ax),Math.abs(by-ay))/T;
       for(let k=0;k<=n;k++){const c=Math.round((ax+(bx-ax)*k/n-15)/T),r=Math.round((ay+(by-ay)*k/n-15)/T);ROAD.add(c+","+r)}}

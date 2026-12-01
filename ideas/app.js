@@ -23,7 +23,7 @@ DEMOS.forEach((d,idx)=>{
     if(active!==slot){g.fillStyle="rgba(10,12,28,.45)";g.fillRect(0,0,W,H);g.fillStyle="rgba(255,122,47,.95)";g.beginPath();g.arc(W/2,H/2,34,0,7);g.fill();
       g.fillStyle="#fff";g.beginPath();g.moveTo(W/2-10,H/2-16);g.lineTo(W/2+18,H/2);g.lineTo(W/2-10,H/2+16);g.closePath();g.fill();txt(g,"Натисни, щоб грати",W/2,H/2+56,18,"#fff")}};
   const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
-  const send=(t,e)=>{if(active!==slot||!slot.game.pointer)return;const [x,y]=pos(e);slot.game.pointer(t,x,y)};
+  const send=(t,e)=>{if(active!==slot||!slot.game.pointer)return;const [x,y]=pos(e);slot.game.pointer(t,x,y,e.pointerId)};
   c.addEventListener("pointerdown",e=>{e.preventDefault();c.focus({preventScroll:true});
     if(e.pointerType==="touch"&&!TOUCH){TOUCH=true;slots.forEach(s=>s.render())}
     if(active!==slot){activate(slot);return}try{c.setPointerCapture(e.pointerId)}catch(_){}

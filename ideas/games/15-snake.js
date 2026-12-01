@@ -26,13 +26,13 @@ game({
         s.acc+=dt;if(s.acc<s.step)return;s.acc-=s.step;
         while(s.queue.length){const d=s.queue.shift();const last=s.dir;if(d.c!==-last.c||d.r!==-last.r){if(d.c!==last.c||d.r!==last.r){s.dir=d;break}}}
         if(s.queue.length>2)s.queue.length=2;
-        const h=s.body[0],n={c:h.c+s.dir.c,r:h.r+s.dir.r};
+        const h=s.body[0],n={c:h.c+s.dir.c,r:h.r+s.dir.r},n2=n;
         const hitSelf=s.body.slice(0,s.grow>0?s.body.length:s.body.length-1).some(b=>b.c===n.c&&b.r===n.r);
         if(n.c<0||n.c>=COLS||n.r<0||n.r>=ROWS||hitSelf||s.rocks.some(b=>b.c===n.c&&b.r===n.r)){s.state="over";burst(s.parts,h.c*C+16,OY+h.r*C+16,["#7ad35a","#ff6b5b","#fff"],20,180);
           if(s.eaten>s.best){s.best=s.eaten;store.set("snake",s.eaten)}return}
         s.body.unshift(n);if(s.grow>0)s.grow--;else s.body.pop();
         if(s.food&&n.c===s.food.c&&n.r===s.food.r){s.eaten++;s.grow+=1;s.fx.push({x:n.c*C+16,y:OY+n.r*C+16,t:0});pop(s.pops,n.c*C+16,OY+n.r*C-4,"+1");
-          s.step=Math.max(.085,s.step-.005);if(s.eaten%4===0)s.rocks.push({...free(),k:Math.random()<.5?"0029":"0005"});s.food={...free(),k:pick(FR)}}
+          s.step=Math.max(.085,s.step-.005);if(s.eaten%4===0){let p,n=0;do{p=free();n++}while(n<50&&Math.abs(p.c-n2.c)+Math.abs(p.r-n2.r)<4);s.rocks.push({...p,k:Math.random()<.5?"0029":"0005"})}s.food={...free(),k:pick(FR)}}
       },
       draw(g){
         g.fillStyle="#6aa84f";g.fillRect(0,0,W,OY);

@@ -5,11 +5,14 @@ game({
   desc:"Гравець ходить сам, без автобігу. На слизів стрибай зверху, ключ лежить на високій платформі, а прапорець зберігає місце, де ти відродишся.",
   neu:["Tilemap — рівень малюється пензлем","Ворог-патруль (розворот біля краю)","Стрибок на голову ворога","Серця, відкидання після удару","Ключ і двері, чекпоінт","Камера з межами рівня"],
   old:["Стрибок тільки з землі","Шипи → втратити життя","Монети й лічильник"],
-  art:'Kenney <a href="https://kenney.nl/assets/new-platformer-pack">New Platformer Pack</a> (CC0)',
+  skins:[{name:"Kenney",art:'Kenney <a href="https://kenney.nl/assets/new-platformer-pack">New Platformer Pack</a> (CC0)'},{name:"Класичний Kenney",art:'Kenney <a href="https://kenney.nl/assets/platformer-pack-redux">Platformer Pack Redux</a> (CC0)'}],
   assets:["character_beige_idle","character_beige_walk_a","character_beige_walk_b","character_beige_jump","character_beige_hit","slime_normal_walk_a","slime_normal_walk_b","slime_normal_flat",
-    "terrain_grass_block_top","terrain_grass_block_center","coin_gold","key_yellow","door_closed","door_closed_top","door_open","door_open_top","flag_green_a","flag_green_b","flag_off","spikes","hud_key_yellow","background_color_trees","bush","mushroom_red"].map(n=>"img/np/"+n+".png"),
-  make(){
-    const T=30,COLS=60,ROWS=10,PW=22,PH=34,P=n=>"img/np/"+n+".png";let grid,s;
+    "terrain_grass_block_top","terrain_grass_block_center","coin_gold","key_yellow","door_closed","door_closed_top","door_open","door_open_top","flag_green_a","flag_green_b","flag_off","spikes","hud_key_yellow","background_color_trees","bush","mushroom_red"].map(n=>"img/np/"+n+".png").concat(["alienGreen_stand","alienGreen_walk1","alienGreen_walk2","alienGreen_jump","alienGreen_hit","grassMid","grassCenter","slimeGreen","slimeGreen_move","slimeGreen_dead","coinGold","keyYellow","doorClosed_mid","doorClosed_top","doorOpen_mid","doorOpen_top","flagGreen1","flagGreen2","flagGreen_down","spikes","hudKey_yellow","colored_land","bush","mushroomRed"].map(n=>"img/classic/"+n+".png")),
+  make(skin=0){
+    const CL={character_beige_idle:"alienGreen_stand",character_beige_walk_a:"alienGreen_walk1",character_beige_walk_b:"alienGreen_walk2",character_beige_jump:"alienGreen_jump",character_beige_hit:"alienGreen_hit",
+      slime_normal_walk_a:"slimeGreen",slime_normal_walk_b:"slimeGreen_move",slime_normal_flat:"slimeGreen_dead",terrain_grass_block_top:"grassMid",terrain_grass_block_center:"grassCenter",coin_gold:"coinGold",key_yellow:"keyYellow",
+      door_closed:"doorClosed_mid",door_closed_top:"doorClosed_top",door_open:"doorOpen_mid",door_open_top:"doorOpen_top",flag_green_a:"flagGreen1",flag_green_b:"flagGreen2",flag_off:"flagGreen_down",spikes:"spikes",hud_key_yellow:"hudKey_yellow",background_color_trees:"colored_land",bush:"bush",mushroom_red:"mushroomRed"};
+    const C2=skin===1,T=30,COLS=60,ROWS=10,PW=22,PH=34,P=n=>C2?"img/classic/"+CL[n]+".png":"img/np/"+n+".png";let grid,s;
     const solid=(c,r)=>c<0||c>=COLS?true:r<0||r>=ROWS?false:grid[r][c]==="#";
     // Level rule: nothing hangs low over gaps, spikes or enemy paths (the jump would hit its head).
     function build(){
@@ -83,7 +86,7 @@ game({
         for(const e of s.slimes){if(e.alive)spr(g,P(Math.floor(s.t*6)%2?"slime_normal_walk_a":"slime_normal_walk_b"),e.x-cam-3,e.y-12,32,32,e.dir>0);
           else if(e.flat>0){g.globalAlpha=clamp(e.flat*2,0,1);spr(g,P("slime_normal_flat"),e.x-cam-3,e.y-12,32,32);g.globalAlpha=1}}
         if(!(s.inv>0&&Math.floor(s.t*16)%2)){const fr=s.kb>0?"character_beige_hit":!s.onG?"character_beige_jump":Math.abs(s.vx)>20?(Math.floor(s.walk*10)%2?"character_beige_walk_a":"character_beige_walk_b"):"character_beige_idle";
-          spr(g,P(fr),s.x+PW/2-24-cam,s.y+PH-48,48,48,s.face<0)}
+          if(C2)spr(g,P(fr),s.x+PW/2-16-cam,s.y+PH-64,32,64,s.face<0);else spr(g,P(fr),s.x+PW/2-24-cam,s.y+PH-48,48,48,s.face<0)}
         drawParts(g,s.parts,cam);pops(g,s.pops,cam);
         if(s.hint>0)bubble(g,"Потрібен ключ!",s.door.x-cam+15,s.door.y-T-6);
         hearts(g,s.lives,3,8,8);spr(g,P("coin_gold"),90,9,22,22);txt(g,"×"+s.coins,114,21,18,"#fff","left");

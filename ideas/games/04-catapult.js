@@ -4,10 +4,11 @@ game({
   desc:"Фізична головоломка: тягнеш снаряд, відпускаєш, і він летить у вежу з дерев'яних блоків. Треба збити всіх прибульців за три постріли.",
   neu:["Перетягування мишкою (drag)","Rigidbody2D, AddForce, маса","Фізичні матеріали (тертя, пружність)","Сила удару: relativeVelocity","Лінія прицілу"],
   old:["Префаби блоків, теги","Частинки при знищенні","Очки й екран перемоги"],
-  art:'Kenney <a href="https://kenney.nl/assets/physics-assets">Physics Assets</a> (CC0), фізика — Matter.js',
-  assets:["wood_square","wood_plank","wood_pillar","stone_square","alienGreen_round","alienPink_round","alienBlue_round","colored_grass"].map(n=>"img/phys/"+n+".png").concat(["img/np/terrain_grass_block_top.png"]),
-  make(){
-    const M=window.Matter,P=n=>"img/phys/"+n+".png";let s;const GT=H-22,SL={x:80,y:GT-64},MAXP=72;
+  skins:[{name:"Дерево",art:'Kenney <a href="https://kenney.nl/assets/physics-assets">Physics Assets</a> (CC0), фізика — Matter.js'},{name:"Камінь і скло",art:'Kenney <a href="https://kenney.nl/assets/physics-assets">Physics Assets</a> (CC0), фізика — Matter.js'}],
+  assets:["wood_square","wood_plank","wood_pillar","stone_square","alienGreen_round","alienPink_round","alienBlue_round","colored_grass","stone_sq","stone_plank","stone_pillar","glass_sq","glass_plank","glass_pillar","alienBeige_round","alienYellow_round","colored_desert"].map(n=>"img/phys/"+n+".png").concat(["img/np/terrain_grass_block_top.png"]),
+  make(skin=0){
+    const SK=skin===1?{wood_pillar:"stone_pillar",wood_plank:"glass_plank",wood_square:"glass_sq",alienPink_round:"alienBeige_round",alienBlue_round:"alienYellow_round",colored_grass:"colored_desert"}:{};
+    const M=window.Matter,P=n=>"img/phys/"+(SK[n]||n)+".png";let s;const GT=H-22,SL={x:80,y:GT-64},MAXP=72;
     function box(x,y,w,h,n,o={}){const b=M.Bodies.rectangle(x,y,w,h,Object.assign({friction:.7,restitution:.05,density:.0015},o));b.spr=P(n);b.w=w;b.h=h;M.Composite.add(s.world,b);return b}
     function target(x,y){const b=M.Bodies.circle(x,y,14,{friction:.5,restitution:.2,density:.001});b.spr=P(s.targets.length%2?"alienBlue_round":"alienPink_round");b.w=b.h=28;b.target=true;M.Composite.add(s.world,b);s.targets.push(b)}
     function predict(g,vx,vy,x,y){g.fillStyle="rgba(255,255,255,.85)";for(let i=0;i<46;i++){x+=vx;y+=vy;vy+=.2778;vx*=.99;vy*=.99;if(i%3===2){g.beginPath();g.arc(x,y,2.2-i/40,0,7);g.fill()}}}

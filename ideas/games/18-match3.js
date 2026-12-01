@@ -4,10 +4,10 @@ game({
   desc:"Міняй місцями сусідні фішки, щоб у ряд стало три або більше однакових. Вони зникають, зверху падають нові, а ланцюжки дають більше очок. Набери 1500 очок за 20 ходів.",
   neu:["Двовимірний масив (сітка)","Пошук збігів по рядках і стовпцях","«Гравітація» фішок і поповнення зверху","Ланцюжкові реакції (каскади)","Перевірка, чи лишились можливі ходи"],
   old:["Клік по об'єкту","Лічильник очок і ходів","Частинки й звуки"],
-  art:'Kenney <a href="https://kenney.nl/assets/puzzle-pack-2">Puzzle Pack 2</a> (CC0)',
-  assets:["tileRed_12","tileBlue_10","tileGreen_09","tileYellow_11","tileOrange_05","tilePink_07","BackTile_01","spark"].map(n=>"img/match/"+n+".png"),
-  make(){
-    const P=n=>"img/match/"+n+".png",KIND=["tileRed_12","tileBlue_10","tileGreen_09","tileYellow_11","tileOrange_05","tilePink_07"],COL=["#ff5a5a","#4aa8ff","#5bd65b","#ffd84a","#ff9f43","#ff7ad9"];
+  skins:[{name:"Фігури",art:'Kenney <a href="https://kenney.nl/assets/puzzle-pack-2">Puzzle Pack 2</a> (CC0)'},{name:"Кристали",art:'Kenney <a href="https://kenney.nl/assets/puzzle-pack">Puzzle Pack</a> (CC0)'}],
+  assets:["tileRed_12","tileBlue_10","tileGreen_09","tileYellow_11","tileOrange_05","tilePink_07","BackTile_01","spark"].map(n=>"img/match/"+n+".png").concat(["red","blue","green","yellow","purple","grey"].map(c=>"img/match1/element_"+c+"_diamond_glossy.png")),
+  make(skin=0){
+    const CR=skin===1,P=n=>CR?"img/match1/"+n+".png":"img/match/"+n+".png",KIND=CR?["red","blue","green","yellow","purple","grey"].map(c=>"element_"+c+"_diamond_glossy"):["tileRed_12","tileBlue_10","tileGreen_09","tileYellow_11","tileOrange_05","tilePink_07"],COL=CR?["#ff5a5a","#4aa8ff","#5bd65b","#ffd84a","#b57bff","#c9d3de"]:["#ff5a5a","#4aa8ff","#5bd65b","#ffd84a","#ff9f43","#ff7ad9"];
     const C=8,R=6,S=44,OX=W-C*S-16,OY=(H-R*S)/2,GOAL=1500,MOVES=20;let s;
     const at=(c,r)=>s.b[r]&&s.b[r][c];
     function matches(){const m=new Set();
@@ -52,10 +52,10 @@ game({
       draw(g){
         const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#2b3a67");gr.addColorStop(1,"#1a2244");g.fillStyle=gr;g.fillRect(0,0,W,H);
         rrect(g,OX-6,OY-6,C*S+12,R*S+12,12);g.fillStyle="rgba(0,0,0,.3)";g.fill();
-        for(let r=0;r<R;r++)for(let c=0;c<C;c++){g.globalAlpha=(r+c)%2?.16:.24;spr(g,P("BackTile_01"),OX+c*S+1,OY+r*S+1,S-2,S-2);g.globalAlpha=1}
+        for(let r=0;r<R;r++)for(let c=0;c<C;c++){g.globalAlpha=(r+c)%2?.16:.24;spr(g,"img/match/BackTile_01.png",OX+c*S+1,OY+r*S+1,S-2,S-2);g.globalAlpha=1}
         g.save();g.beginPath();g.rect(OX,OY,C*S,R*S);g.clip();
         for(let r=0;r<R;r++)for(let c=0;c<C;c++){const t=s.b[r][c];if(!t)continue;const sel=s.sel&&s.sel.c===c&&s.sel.r===r,k=sel?1.12+Math.sin(s.t*10)*.04:1,sz=(S-8)*k;
-          spr(g,P(KIND[t.k]),OX+t.x*S+S/2-sz/2,OY+t.y*S+S/2-sz/2,sz,sz*.91)}
+          spr(g,P(KIND[t.k]),OX+t.x*S+S/2-sz/2,OY+t.y*S+S/2-sz/2,sz,CR?sz:sz*.91)}
         g.restore();
         drawParts(g,s.parts);pops(g,s.pops);
         txt(g,"Очки",16,40,14,"#cfd6ff","left");txt(g,String(s.score),16,64,26,"#fff","left");

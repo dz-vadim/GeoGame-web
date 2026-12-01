@@ -5,10 +5,11 @@ game({
   desc:"Вид згори: три кола проти двох машин-ботів. На траві машина гальмує, тож тримайся дороги. Боти їдуть за точками маршруту.",
   neu:["Рух машини: швидкість + поворот (transform.up)","Траса: точки маршруту (Waypoints)","Боти, що їдуть за точками","Підрахунок кіл і місце в гонці","Відлік 3-2-1 перед стартом"],
   old:["Керування з клавіатури","Тригери (фініш)","Текст і таймер"],
-  art:'Kenney <a href="https://kenney.nl/assets/racing-pack">Racing Pack</a> (CC0)',
-  assets:["car_red_1","car_blue_1","car_green_1","land_grass11","tires_white","tires_red","cone_straight","tree_large","tree_small","tribune_full","tent_red","barrel_red"].map(n=>"img/racing/"+n+".png"),
-  make(){
-    const P=n=>"img/racing/"+n+".png",RW=27,LAPS=3;
+  skins:[{name:"Луг",art:'Kenney <a href="https://kenney.nl/assets/racing-pack">Racing Pack</a> (CC0)'},{name:"Пустеля",art:'Kenney <a href="https://kenney.nl/assets/racing-pack">Racing Pack</a> (CC0)'}],
+  assets:["car_red_1","car_blue_1","car_green_1","land_grass11","tires_white","tires_red","cone_straight","tree_large","tree_small","tribune_full","tent_red","barrel_red","land_sand","car_yellow_1","car_black_1","rock1","tent_blue","barrel_blue"].map(n=>"img/racing/"+n+".png"),
+  make(skin=0){
+    const SK=skin===1?{land_grass11:"land_sand",car_red_1:"car_yellow_1",car_green_1:"car_black_1",tree_large:"rock1",tree_small:"rock1",tent_red:"tent_blue",barrel_red:"barrel_blue",tires_red:"tires_white"}:{};
+    const P=n=>"img/racing/"+(SK[n]||n)+".png",RW=27,LAPS=3;
     const CP=[[80,55],[240,40],[400,55],[445,130],[420,230],[330,262],[255,205],[170,255],[70,250],[35,160]];
     // smooth closed track (Catmull-Rom)
     const PTS=[];for(let i=0;i<CP.length;i++){const p0=CP[(i-1+CP.length)%CP.length],p1=CP[i],p2=CP[(i+1)%CP.length],p3=CP[(i+2)%CP.length];
@@ -38,7 +39,7 @@ game({
           else{const tg=PTS[(c.idx+7)%N],want=Math.atan2(tg[0]-c.x,-(tg[1]-c.y));let da=want-c.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
             steer=clamp(da*3,-1,1);acc=Math.abs(da)>.6&&c.v>110?-.3:1}
           if(c.done){acc=-.4;steer=0}
-          const [ni,nd]=near(c.x,c.y,c.idx),off=nd>RW,maxv=(off?75:175)*(c.ai?c.skill:1);
+          const [ni,nd]=nearAll(c.x,c.y),off=nd>RW,maxv=(off?75:175)*(c.ai?c.skill:1);
           c.v+=acc*(acc>0?240:340)*dt;if(c.v>maxv)c.v=Math.max(maxv,c.v-400*dt);c.v=Math.max(c.v,-60);if(!acc)c.v*=1-1.2*dt;
           c.a+=steer*2.8*dt*clamp(c.v/120,-1,1);
           c.x+=Math.sin(c.a)*c.v*dt;c.y-=Math.cos(c.a)*c.v*dt;c.x=clamp(c.x,8,W-8);c.y=clamp(c.y,8,H-8);

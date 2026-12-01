@@ -4,12 +4,14 @@ game({
   desc:"Зайчик сам підстрибує на платформах, а ти керуєш ним уліво-вправо й піднімаєшся все вище. Тріснуті платформи ламаються, пружина підкидає високо, морквини дають очки. Летючих ворогів можна збити, стрибнувши зверху.",
   neu:["Камера, що рухається лише вгору","Платформи «знизу — крізь, зверху — стоїш» (Platform Effector)","Перевикористання платформ (object pooling)","Вихід за край → поява з іншого боку","Різні типи платформ"],
   old:["Стрибок і гравітація","Пружина (як пад)","Монетки й рекорд"],
-  art:'Kenney <a href="https://kenney.nl/assets/jumper-pack">Jumper Pack</a> (CC0)',
-  assets:["bunny1_stand","bunny1_jump","bunny1_ready","bunny1_hurt","ground_grass_small","ground_grass_small_broken","ground_cake_small","ground_snow_small","carrot","spring","spring_out","flyMan_fly","flyMan_still_fly","spikeBall1","bg_layer1","bg_layer2","bg_layer3","cloud"].map(n=>"img/jumper/"+n+".png"),
-  make(){
-    const P=n=>"img/jumper/"+n+".png",PW=58,PH=26,JUMP=-620,G=1100;let s;
+  skins:[{name:"Літо",art:'Kenney <a href="https://kenney.nl/assets/jumper-pack">Jumper Pack</a> (CC0)'},{name:"Зима",art:'Kenney <a href="https://kenney.nl/assets/jumper-pack">Jumper Pack</a> (CC0)'}],
+  assets:["bunny1_stand","bunny1_jump","bunny1_ready","bunny1_hurt","ground_grass_small","ground_grass_small_broken","ground_cake_small","ground_snow_small","carrot","spring","spring_out","flyMan_fly","flyMan_still_fly","spikeBall1","bg_layer1","bg_layer2","bg_layer3","cloud","bunny2_stand","bunny2_jump","bunny2_ready","bunny2_hurt","ground_snow_small_broken","ground_wood_small","ground_stone_small"].map(n=>"img/jumper/"+n+".png"),
+  make(skin=0){
+    const SK=skin===1?{ground_grass_small:"ground_snow_small",ground_grass_small_broken:"ground_snow_small_broken",ground_cake_small:"ground_wood_small",bunny1_stand:"bunny2_stand",bunny1_jump:"bunny2_jump",bunny1_ready:"bunny2_ready",bunny1_hurt:"bunny2_hurt"}:{};
+    const P=n=>"img/jumper/"+(SK[n]||n)+".png",PW=58,PH=26,JUMP=-620,G=1100;let s;
     function addPlat(y){const r=Math.random(),hgt=-y,diff=clamp(hgt/4000,0,1);
-      const k=r<.12+diff*.15?"broken":r<.22+diff*.2?"moving":"normal";
+      const k=r<.1+diff*.2?"moving":"normal";
+      if(Math.random()<.18+diff*.2)s.plats.push({x:rnd(10,W-PW-10),y:y-rnd(22,34),k:"broken",vx:0,broke:0});
       const p={x:rnd(10,W-PW-10),y,k,vx:k==="moving"?rnd(50,90)*(Math.random()<.5?-1:1):0,spring:false,carrot:false,broke:0};
       if(k==="normal"){if(Math.random()<.1)p.spring=true;else if(Math.random()<.3)p.carrot=true}
       s.plats.push(p);

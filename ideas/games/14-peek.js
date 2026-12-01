@@ -4,9 +4,10 @@ game({
   desc:"З нірок виглядають звірята. Угорі показано, кого треба зловити: клікай тільки по ньому! Правильний клік дає очки, помилка їх забирає. На все 40 секунд.",
   neu:["Випадковий вибір із масиву","Таймер гри (зворотний відлік)","Клік по об'єкту (OnMouseDown)","Анімація «вигулькнути» (Animation)","Маска (Sprite Mask) для нірки"],
   old:["Лічильник очок","Текст на екрані","Звуки й частинки"],
-  art:'Kenney <a href="https://kenney.nl/assets/animal-pack-redux">Animal Pack Redux</a> і <a href="https://kenney.nl/assets/background-elements-redux">Background Elements</a> (CC0)',
-  assets:["pig","frog","monkey","panda","penguin","rabbit","chick","cow"].map(n=>"img/animals/"+n+".png").concat(["img/bg/backgroundColorGrass.png","img/bg/house1.png","img/bg/tree.png","img/bg/bush1.png","img/bg/cloud1.png","img/bg/cloud3.png","img/bg/fence.png"]),
-  make(){
+  skins:[{name:"Круглі звірята",art:'Kenney <a href="https://kenney.nl/assets/animal-pack-redux">Animal Pack Redux</a> і <a href="https://kenney.nl/assets/background-elements-redux">Background Elements</a> (CC0)'},{name:"Квадратні звірята",art:'Kenney <a href="https://kenney.nl/assets/animal-pack-redux">Animal Pack Redux</a> і <a href="https://kenney.nl/assets/background-elements-redux">Background Elements</a> (CC0)'}],
+  assets:["pig","frog","monkey","panda","penguin","rabbit","chick","cow"].map(n=>"img/animals/"+n+".png").concat(["pig","frog","monkey","panda","penguin","rabbit","chick","cow"].map(n=>"img/animals_sq/"+n+".png")).concat(["img/bg/backgroundColorGrass.png","img/bg/house1.png","img/bg/tree.png","img/bg/bush1.png","img/bg/cloud1.png","img/bg/cloud3.png","img/bg/fence.png"]),
+  make(skin=0){
+    const AD=skin===1?"img/animals_sq/":"img/animals/";
     const A=["pig","frog","monkey","panda","penguin","rabbit","chick","cow"],TIME=40;
     const HOLES=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)HOLES.push({x:140+c*100,y:150+r*58,a:null,up:0,t:0,dur:0,hit:0});
     let s;
@@ -39,11 +40,11 @@ game({
         for(const h of HOLES){
           g.fillStyle="#5b3b22";g.beginPath();g.ellipse(h.x,h.y,34,11,0,0,7);g.fill();g.fillStyle="#2e1d10";g.beginPath();g.ellipse(h.x,h.y+1,29,8,0,0,7);g.fill();
           if(h.a&&h.up>0){g.save();g.beginPath();g.rect(h.x-40,h.y-80,80,80+1);g.clip();
-            const y=h.y+4-50*h.up;if(h.hit>0)g.globalAlpha=.6;spr(g,"img/animals/"+h.a+".png",h.x-28,y-4,56,50);g.globalAlpha=1;g.restore();
+            const y=h.y+4-50*h.up;if(h.hit>0)g.globalAlpha=.6;spr(g,AD+h.a+".png",h.x-28,y-4,56,50);g.globalAlpha=1;g.restore();
             g.fillStyle="#5b3b22";g.beginPath();g.ellipse(h.x,h.y+3,34,7,0,0,Math.PI);g.fill()}}
         drawParts(g,s.parts);pops(g,s.pops);g.restore();
         rrect(g,W/2-74,6,148,58,12);g.fillStyle=s.tFlash>0&&Math.floor(s.t*8)%2?"rgba(255,224,102,.9)":"rgba(20,24,40,.6)";g.fill();
-        txt(g,"Злови:",W/2-30,35,15,"#fff");spr(g,"img/animals/"+s.target+".png",W/2+6,12,50,45);
+        txt(g,"Злови:",W/2-30,35,15,"#fff");spr(g,AD+s.target+".png",W/2+6,12,50,45);
         txt(g,"Очки: "+s.score,12,20,18,"#fff","left");if(s.combo>=3)txt(g,"Серія ×"+s.combo,12,42,13,"#ffe066","left");
         txt(g,Math.ceil(s.time)+" с",W-12,20,18,s.time<10?"#ff8a80":"#fff","right");
         if(s.state==="end")panel(g,"Час вийшов!","Очки: "+s.score+"  ·  Рекорд: "+Math.max(s.score,store.get("peek"))+"  ·  клік — ще раз");
