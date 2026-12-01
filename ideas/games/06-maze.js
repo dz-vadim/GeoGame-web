@@ -1,6 +1,7 @@
 game({
   title:"Пригода-лабіринт",lessons:"6–8 уроків",lvl:"середньо",pixel:true,
-  ctrl:"стрілки або <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>",
+  ctrl:"стрілки або <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>; на телефоні — хрестовина на екрані",
+  touch:[{key:"ArrowUp",x:66,y:H-110,r:24,icon:"▲"},{key:"ArrowDown",x:66,y:H-26,r:24,icon:"▼"},{key:"ArrowLeft",x:24,y:H-68,r:24,icon:"◀"},{key:"ArrowRight",x:108,y:H-68,r:24,icon:"▶"}],
   desc:"Вигляд згори, дві кімнати. Старий майстер підказує, де ключ; у другій кімнаті літає кажан і чорніють ями. Ключ відчиняє замок до скрині зі скарбом.",
   neu:["Рух у 4 боки з анімацією напрямку","Стіни на Tilemap","Перехід між кімнатами","Інвентар (List предметів)","Діалог з NPC"],
   old:["Теги й тригери","Ключ — як зірка, але зберігається","Повернення на старт"],
@@ -38,6 +39,7 @@ game({
     return{
       reset(){s={rooms:ROOMS.map(r=>r.map(row=>row.split(""))),room:0,x:2*T+5,y:2*T+5,dir:0,moving:false,walk:0,hasKey:false,opened:false,parts:[],t:0,win:false,ouch:0,msg:null,
         entry:{x:2*T+5,y:2*T+5},bat:{x:8*T,y:5*T+5,dir:1}}},
+      pointer(type){if(type==="down"&&s.win)this.reset()},
       update(dt){
         s.t+=dt;s.parts=stepParts(s.parts,dt,200);s.ouch-=dt;if(s.msg){s.msg.t-=dt;if(s.msg.t<0)s.msg=null}
         if(s.win){if(inp.hit("Space","KeyR"))this.reset();return}
@@ -80,7 +82,7 @@ game({
         drawParts(g,s.parts);
         if(s.room===0&&!s.win){const nx=11*T+15,ny=3*T-4;if(dist(nx,ny+19,s.x+PS/2,s.y+PS/2)<62)
           bubble(g,s.opened?"Скриня чекає за дверима!":s.hasKey?"Ключ! Відчини замок унизу.":"Скарб за замком. Ключ — у сусідній кімнаті →",nx,ny)}
-        rrect(g,6,H-36,30,30,6);g.fillStyle="rgba(20,24,40,.6)";g.fill();if(s.hasKey)crop(g,P("key"),0,0,12,8,9,H-29,24,16);
+        rrect(g,6,6,30,30,6);g.fillStyle="rgba(20,24,40,.6)";g.fill();if(s.hasKey)crop(g,P("key"),0,0,12,8,9,13,24,16);
         txt(g,"Кімната "+(s.room+1),W-10,H-18,13,"#fff","right");
         if(s.msg){g.globalAlpha=clamp(s.msg.t*2,0,1);txt(g,s.msg.s,W/2,22,20,"#ffe066");g.globalAlpha=1}
         if(s.ouch>0)txt(g,"Ой! Назад до входу",W/2,H-20,15,"#ff8a80");

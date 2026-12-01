@@ -61,6 +61,14 @@ kbd{font:12px/1 ui-monospace,monospace;background:var(--kbd);border:1px solid va
 .plan li{margin:4px 0}
 .foot{margin-top:24px;font-size:13px;color:var(--muted)}
 .new-chip{background:var(--accent);color:#fff}
+.stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.fs{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:9px;background:rgba(10,12,28,.55);color:#fff;font-size:18px;line-height:34px;cursor:pointer;z-index:2;padding:0}
+.fs:hover{background:rgba(255,122,47,.9)}
+.stage.full{position:fixed;inset:0;z-index:1000;border-radius:0;aspect-ratio:auto;background:#000;display:flex;align-items:center;justify-content:center}
+.stage.full canvas{width:min(100vw,160vh);height:min(62.5vw,100vh)}
+body.has-full{overflow:hidden}
+@media (orientation:portrait){.stage.full::after{content:"↻ Поверни телефон горизонтально — гра стане більшою";position:absolute;bottom:24px;left:16px;right:16px;text-align:center;color:#fff;font:600 15px Rubik,system-ui,sans-serif;opacity:.85}}
+@media (max-width:520px){.card{padding:10px}.wrap{padding-left:12px;padding-right:12px}}
 .stage canvas{image-rendering:auto}
 .packs a{color:inherit}
 .toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 24px}

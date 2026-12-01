@@ -1,6 +1,7 @@
 game({
   title:"Платформер з ворогами",lessons:"8–10 уроків",lvl:"середньо",
-  ctrl:"<kbd>←</kbd> <kbd>→</kbd> рух, <kbd>Пробіл</kbd> стрибок (довше тримаєш — вище)",
+  ctrl:"<kbd>←</kbd> <kbd>→</kbd> рух, <kbd>Пробіл</kbd> стрибок (довше тримаєш — вище); на телефоні — кнопки на екрані",
+  touch:[{key:"ArrowLeft",x:40,y:H-40,r:30,icon:"◀"},{key:"ArrowRight",x:108,y:H-40,r:30,icon:"▶"},{key:"Space",x:W-44,y:H-44,r:34,icon:"▲"}],
   desc:"Гравець ходить сам, без автобігу. На слизів стрибай зверху, ключ лежить на високій платформі, а прапорець зберігає місце, де ти відродишся.",
   neu:["Tilemap — рівень малюється пензлем","Ворог-патруль (розворот біля краю)","Стрибок на голову ворога","Серця, відкидання після удару","Ключ і двері, чекпоінт","Камера з межами рівня"],
   old:["Стрибок тільки з землі","Шипи → втратити життя","Монети й лічильник"],
@@ -24,6 +25,7 @@ game({
     function respawn(){s.x=s.cp.x;s.y=s.cp.y;s.vx=s.vy=0;s.inv=1.2}
     return{
       _s(){return s},
+      pointer(type){if(type==="down"&&s.state!=="play")this.reset()},
       reset(){build();
         s={x:2*T+4,y:8*T-PH,vx:0,vy:0,face:1,onG:false,coy:0,buf:0,lives:3,inv:0,kb:0,coins:0,hasKey:false,state:"play",walk:0,parts:[],pops:[],hint:0,t:0,
           cp:{x:2*T+4,y:8*T-PH},flag:{x:35*T,y:7*T,up:false},

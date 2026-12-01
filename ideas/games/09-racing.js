@@ -1,6 +1,7 @@
 game({
   title:"Гонки",lessons:"5–6 уроків",lvl:"середньо",isNew:true,
-  ctrl:"<kbd>↑</kbd> газ, <kbd>↓</kbd> гальмо, <kbd>←</kbd> <kbd>→</kbd> кермо",
+  ctrl:"<kbd>↑</kbd> газ, <kbd>↓</kbd> гальмо, <kbd>←</kbd> <kbd>→</kbd> кермо; на телефоні — кнопки на екрані",
+  touch:[{key:"ArrowLeft",x:38,y:H-38,r:30,icon:"◀"},{key:"ArrowRight",x:104,y:H-38,r:30,icon:"▶"},{key:"ArrowDown",x:W-110,y:H-34,r:24,icon:"▼"},{key:"ArrowUp",x:W-42,y:H-42,r:32,icon:"▲"}],
   desc:"Вид згори: три кола проти двох машин-ботів. На траві машина гальмує, тож тримайся дороги. Боти їдуть за точками маршруту.",
   neu:["Рух машини: швидкість + поворот (transform.up)","Траса: точки маршруту (Waypoints)","Боти, що їдуть за точками","Підрахунок кіл і місце в гонці","Відлік 3-2-1 перед стартом"],
   old:["Керування з клавіатури","Тригери (фініш)","Текст і таймер"],
@@ -24,6 +25,7 @@ game({
       const nx=Math.cos(a),ny=Math.sin(a);return{img,x:p[0]+nx*side,y:p[1]+ny*side,a,v:0,idx:(N-i)%N,prog:-i,ai,skill:ai,lap:0,done:false,time:0}}
     return{
       reset(){s={cars:[car("car_red_1",3,-9,0),car("car_blue_1",3,9,.86),car("car_green_1",7,0,.8)],count:3.2,t:0,state:"count",parts:[],place:0,skids:[]}},
+      pointer(type){if(type==="down"&&s.state==="end")this.reset()},
       update(dt){
         s.parts=stepParts(s.parts,dt,0);s.lapMsg=(s.lapMsg||0)-dt;
         if(inp.hit("KeyR"))return this.reset();

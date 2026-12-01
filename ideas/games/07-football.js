@@ -1,6 +1,8 @@
 game({
   title:"Футбол на двох",lessons:"3–4 уроки",lvl:"легко",
-  ctrl:"Зелений: <kbd>A</kbd> <kbd>D</kbd> рух, <kbd>W</kbd> стрибок, <kbd>S</kbd> удар · Синя: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> (або бот)",
+  ctrl:"Зелений: <kbd>A</kbd> <kbd>D</kbd> рух, <kbd>W</kbd> стрибок, <kbd>S</kbd> удар · Синя: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> (або бот); на телефоні — кнопки внизу: ліворуч зелений, праворуч синя",
+  touch:[{key:"KeyA",x:24,y:H-22,r:20,icon:"◀"},{key:"KeyD",x:70,y:H-22,r:20,icon:"▶"},{key:"KeyW",x:116,y:H-22,r:20,icon:"▲"},{key:"KeyS",x:162,y:H-22,r:20,icon:"⚽"},
+    {key:"ArrowDown",x:W-162,y:H-22,r:20,icon:"⚽"},{key:"ArrowUp",x:W-116,y:H-22,r:20,icon:"▲"},{key:"ArrowLeft",x:W-70,y:H-22,r:20,icon:"◀"},{key:"ArrowRight",x:W-24,y:H-22,r:20,icon:"▶"}],
   desc:"Двоє гравців на одній клавіатурі. М'яч можна бити головою або ногою. Хто перший заб'є 5 голів, той і переміг. Якщо грати нема з ким, за другу команду грає бот.",
   neu:["Два гравці з різними клавішами","М'яч: Rigidbody2D + Bounciness","Удар: AddForce у бік воріт","Рахунок і раунди, повернення на старт","Простий бот (іде за м'ячем)"],
   old:["Стрибок гравця","Тригер воріт (як фініш)","Текст із рахунком"],
@@ -33,6 +35,7 @@ game({
     }
     return{
       _s(){return s},
+      pointer(type){if(type==="down"&&s.over)this.reset()},
       reset(){s={p:[mkP(120,"player",1,{l:"KeyA",r:"KeyD",j:"KeyW",k:"KeyS"}),mkP(W-120,"female",-1,{l:"ArrowLeft",r:"ArrowRight",j:"ArrowUp",k:"ArrowDown"})],
         sc:[0,0],banner:0,over:false,botOff:0,freeze:0,parts:[],t:0,goalT:0};kickoff()},
       update(dt){
@@ -69,7 +72,7 @@ game({
         drawParts(g,s.parts);
         rrect(g,W/2-60,6,120,34,10);g.fillStyle="rgba(20,24,40,.65)";g.fill();txt(g,s.sc[0]+" : "+s.sc[1],W/2,24,24,"#fff");
         txt(g,"Зелені",W/2-70,22,14,"#c9f5c2","right");txt(g,"Сині",W/2+70,22,14,"#cfe3ff","left");
-        if(s.botOff<=0)txt(g,"Сині — бот (натисни ← → ↑ ↓, щоб грати вдвох)",W/2,H-14,11,"#fff");
+        if(s.botOff<=0)txt(g,"Сині — бот (керуй синьою, щоб грати вдвох)",W/2,54,11,"#fff");
         if(s.banner>0&&!s.over)txt(g,"ГОЛ!",W/2,H/2-30,48,"#ffe066");
         if(s.over)panel(g,(s.sc[0]>s.sc[1]?"Зелені":"Сині")+" перемогли!",s.sc[0]+" : "+s.sc[1]+"   ·   Пробіл — ще раз");
       }
