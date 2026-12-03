@@ -97,7 +97,7 @@
   <a href="#l2"><b>2</b>Малюємо лабіринт</a>
   <a href="#l3"><b>3</b>Монетки</a>
   <a href="#l4"><b>4</b>Герой оживає</a>
-  <a href="#l5"><b>5</b>Пастки: пилка й лава</a>
+  <a href="#l5"><b>5</b>Пастки: пилка й яма</a>
   <a href="#l6"><b>6</b>Ключ і замок</a>
   <a href="#l7"><b>7</b>Скарб і «ПЕРЕМОГА!»</a>
   <a href="#l8"><b>8</b>Три серця</a>
@@ -177,7 +177,7 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
   <p>Монети, ключі й замки 4 кольорів, кнопки, двері, прапорці, самоцвіти, пилка.</p>
   <figure><img src="img/mat/items.webp" alt="Предмети" loading="lazy"></figure>
   <h3>Пастки — <code>Assets/Sprites/Traps</code></h3>
-  <p>Замість шипів у курсі — пилка й лава. Інші варіанти з безкоштовних наборів Kenney: яма, лазер, вертушка, масло, вогонь, колючі кулі, метеорит.</p>
+  <p>У курсі дві пастки: пилка (<code>Items/Saw</code>) і яма (<code>Traps/Pit</code>). Яму намальовано спеціально для курсу в стилі Kenney: шипи й лава з набору показані збоку й не пасують до виду згори. Інші варіанти з безкоштовних наборів Kenney: маленька яма, лазер, вертушка, масло, вогонь, колючі кулі, метеорит.</p>
   <figure><img src="img/traps-preview.png" alt="Пастки" loading="lazy"></figure>
   <h3>Вороги — <code>Assets/Sprites/Enemies</code></h3>
   <figure><img src="img/mat/enemies.webp" alt="Вороги" loading="lazy"></figure>
@@ -277,21 +277,21 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
 </section>
 
 <section id="l5">
-  <h2><span class="n">5</span>Пастки: пилка й лава</h2>
-  <p class="goal">Ціль: крутиться пилка, а на підлозі лава. Зачепив — повертаєшся на вхід у кімнату.</p>
+  <h2><span class="n">5</span>Пастки: пилка й яма</h2>
+  <p class="goal">Ціль: крутиться пилка, а в підлозі темніють ями. Зачепив пилку чи впав у яму — повертаєшся на вхід у кімнату.</p>
   <div class="tags"><span class="tag">Vector2-змінна</span><span class="tag">Set Position</span><span class="tag">запис анімації</span><span class="tag">один граф на два префаби</span></div>
   <h3>Сцена</h3>
   <ol>
     <li>Префаб <code>Saw</code>: спрайт <code>Items/Saw</code>, Circle Collider 2D (тригер, 0.4), Animator з кліпом <code>SawSpin</code>: Rotation Z від 0 до −360 за 1 секунду (Loop Time). Записати двома ключами у вікні Animation.</li>
-    <li>Префаб <code>Lava</code>: спрайт <code>Tiles/Lava</code>, Box Collider 2D (тригер, 0.8 × 0.8), Order −5.</li>
-    <li>Порожній <code>Traps</code>: дві пилки й три лави.</li>
+    <li>Префаб <code>Pit</code>: спрайт <code>Traps/Pit</code>, Circle Collider 2D (тригер, радіус 0.3 — щоб падати, лише коли наступив у саму яму), Order −5.</li>
+    <li>Порожній <code>Traps</code>: дві пилки й три ями.</li>
     <li>Scene-змінна <code>startPoint</code> (Vector 2) = (−7.5, −0.5) — точка входу.</li>
   </ol>
-  <h3>Граф <code>Trap</code> (і на Saw, і на Lava)</h3>
+  <h3>Граф <code>Trap</code> (і на Saw, і на Pit)</h3>
   <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag «Player»</span><i>→</i><span>If</span><i>→</i><span>Set Position (Rigidbody 2D героя) = startPoint</span><i>→</i><span>Play One Shot (sound)</span></div>
   <figure><img src="img/l05-graph.png" alt="Граф пастки" loading="lazy"></figure>
-  <figure><img src="img/l05-room.png" alt="Пилки й лава" loading="lazy"></figure>
-  <div class="note">Шипи з набору сюди не пасували, тому пастки — пилка й лава. Інші варіанти пасток — у «Матеріалах». У 8-му уроці граф <code>Trap</code> стане ще коротшим.</div>
+  <figure><img src="img/l05-room.png" alt="Пилки й ями" loading="lazy"></figure>
+  <div class="note">Один граф на два різні префаби: пилка й яма поводяться однаково. Інші варіанти пасток — у «Матеріалах». У 8-му уроці граф <code>Trap</code> стане ще коротшим.</div>
 </section>
 
 <section id="l6">
@@ -341,7 +341,7 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
     <li>Під Canvas порожній <code>Hearts</code> у правому верхньому куті, у ньому три Image <code>Heart1</code>…<code>Heart3</code> зі спрайтом <code>UI/Heart</code>.</li>
     <li>Text <code>GameOverText</code> «ГРУ СКІНЧЕНО» (червоний, схований).</li>
     <li>Змінні Player: <code>hearts</code> = 3, <code>invincible</code> = false, <code>hurtSound</code> = Hurt. Scene: <code>heartsUI</code> (Transform Hearts), <code>gameOverText</code>.</li>
-    <li>Зі Saw і Lava прибрати змінну <code>sound</code>: звук удару тепер у героя.</li>
+    <li>Зі Saw і Pit прибрати змінну <code>sound</code>: звук удару тепер у героя.</li>
   </ol>
   <h3>Граф <code>Trap</code> стає коротким</h3>
   <div class="chain"><span class="ev">On Trigger Enter 2D</span><i>→</i><span>Compare Tag + If</span><i>→</i><span>Trigger Custom Event «Hurt» (кому: collider)</span></div>
@@ -401,7 +401,7 @@ git switch -c lessons-from-07 lesson-07       # продовжити з гото
   <h3>Сцена й змінні</h3>
   <ol>
     <li><code>Villager</code> у (−7.5, 1.5): спрайт <code>Player/Pink_Front</code>; Circle Collider 2D (0.3, щоб не пройти крізь нього) і другий Circle Collider 2D — <b>тригер</b> радіусом 1.3 («зона розмови»).</li>
-    <li>Variables жителя: <code>near</code> = false; <code>hello</code> = «Привіт! Ключ лежить десь поруч. Знайди його!»; <code>hint</code> = «О, в тебе ключ! Жовтий замок — праворуч, за лавою.»</li>
+    <li>Variables жителя: <code>near</code> = false; <code>hello</code> = «Привіт! Ключ лежить десь поруч. Знайди його!»; <code>hint</code> = «О, в тебе ключ! Жовтий замок — праворуч, за ямами.»</li>
     <li>Під Canvas: Image <code>TalkPanel</code> унизу (темна, напівпрозора), у ній Image <code>Face</code> і Text <code>TalkText</code>. Панель схована.</li>
     <li>Scene-змінні: <code>talkPanel</code>, <code>talkText</code>, <code>player</code> (GameObject Player).</li>
   </ol>
